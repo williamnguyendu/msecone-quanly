@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSEC | Hệ thống quản trị nội bộ - Dành cho quản trị viên</title>
+  <!-- Favicon công nghệ xanh dương MSEC -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 10L50 18V33C50 44.5 42.3 53.5 32 56C21.7 53.5 14 44.5 14 33V18L32 10Z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M23 39V25L32 33L41 25V39' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Font & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Cropper.js cho chức năng cắt ảnh đại diện -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css?v=7" />
+</head>
+<body>
+
+  <!-- Thanh Loading chạy trên cùng -->
+  <div id="top-progress-bar" class="progress-bar-container hidden">
+    <div id="top-progress-fill" class="progress-bar-fill"></div>
+  </div>
+
+  <!-- Overlay Loading toàn màn hình -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-card">
+      <div class="loading-title">MSEC ONE</div>
+      <div class="loading-track"><div class="loading-runner"></div></div>
+      <p id="loading-text">Đang xử lý dữ liệu...</p>
+    </div>
+  </div>
+
+  <!-- Thông báo Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== TRANG ĐĂNG NHẬP ==================== -->
+  <section id="login-view" class="login-wrapper hidden">
+    <div class="login-bg-animated" aria-hidden="true">
+      <div class="tech-grid-bg"></div>
+      <div class="bg-orb orb-1"></div>
+      <div class="bg-orb orb-2"></div>
+      <div class="bg-orb orb-3"></div>
+    </div>
+
+    <div class="login-split-container">
+      <div class="login-side-brand">
+        <div class="brand-top">
+          <span class="brand-pill">MSEC</span>
+          <span class="brand-tag">ADMIN PORTAL</span>
+        </div>
+
+        <div class="brand-hero">
+          <h2>Hệ thống quản trị nội bộ</h2>
+        </div>
+
+        <div class="brand-features">
+          <div class="bf-item">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Xác thực phân quyền Admin</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-side-form">
+        <div class="form-header">
+          <div class="mobile-brand-badge">MSEC</div>
+          <h1>Đăng nhập</h1>
+          <p>Sử dụng tài khoản quản trị viên để tiếp tục</p>
+        </div>
+
+        <form id="login-form">
+          <div class="floating-field">
+            <i class="fa-regular fa-envelope field-icon"></i>
+            <input type="email" id="login-email" placeholder=" " autocomplete="username" required />
+            <label for="login-email">Email quản trị</label>
+          </div>
+
+          <div class="floating-field has-toggle">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="login-password" placeholder=" " autocomplete="current-password" required />
+            <label for="login-password">Mật khẩu</label>
+            <button type="button" id="btn-toggle-pwd" class="btn-eye" aria-label="Hiện/ẩn mật khẩu">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block login-submit-btn">
+            <span>Đăng nhập hệ thống</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="login-footer-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>Phiên làm việc được bảo mật & tự động hết hạn sau 30 phút không thao tác.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GIAO DIỆN QUẢN TRỊ CHÍNH ==================== -->
+  <div id="app-view" class="app-layout hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-text">MSEC</div>
+        <span class="logo-sub">ADMIN PORTAL</span>
+        <button id="btn-close-sidebar" class="icon-btn mobile-only" aria-label="Đóng menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <i class="fa-solid fa-gauge-high"></i> <span>Bảng điều khiển</span>
+        </a>
+
+        <div class="nav-group-title">Nhóm Nhân sự</div>
+        <a href="#" class="nav-item" data-page="users">
+          <i class="fa-solid fa-users-gear"></i> <span>Tài khoản người dùng</span>
+        </a>
+        <a href="#" class="nav-item" data-page="contracts">
+          <i class="fa-solid fa-file-signature"></i> <span>Hợp đồng lao động</span>
+        </a>
+
+        <div class="nav-group-title">Nhóm Nghỉ phép</div>
+        <a href="#" class="nav-item" data-page="leave-categories">
+          <i class="fa-solid fa-list-check"></i> <span>Cài đặt Danh mục phép</span>
+        </a>
+        <a href="#" class="nav-item" data-page="leave-quotas">
+          <i class="fa-solid fa-calendar-check"></i> <span>Cài đặt Quỹ phép năm</span>
+        </a>
+        <a href="#" class="nav-item" data-page="leave-requests">
+          <i class="fa-solid fa-calendar-minus"></i> <span>Danh sách đơn nghỉ phép</span>
+        </a>
+
+        <div class="nav-group-title">Nhóm Tài chính</div>
+        <a href="#" class="nav-item" data-page="expense-settings">
+          <i class="fa-solid fa-sliders"></i> <span>Cài đặt chi phí</span>
+        </a>
+        <a href="#" class="nav-item" data-page="expense-approval">
+          <i class="fa-solid fa-money-check-dollar"></i> <span>Danh sách Yêu cầu thanh toán</span>
+        </a>
+        <a href="#" class="nav-item" data-page="fiscal-year">
+          <i class="fa-solid fa-calendar-days"></i> <span>Cài đặt Năm tài chính</span>
+        </a>
+
+        <div class="nav-group-title">Nhóm Thông tin chung</div>
+        <a href="#" class="nav-item" data-page="events">
+          <i class="fa-solid fa-champagne-glasses"></i> <span>Cài đặt sự kiện/ngày nghỉ lễ</span>
+        </a>
+
+        <div class="nav-group-title">Nhóm Phần mềm</div>
+        <a href="#" class="nav-item" data-page="versions">
+          <i class="fa-solid fa-code-branch"></i> <span>Cài đặt phiên bản</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-logout" class="btn-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Thoát đăng nhập</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="icon-btn mobile-only" aria-label="Mở menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="app-title-block">
+            <h2>Hệ thống quản trị nội bộ</h2>
+            <span class="app-subtitle">Dành cho quản trị viên</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="clock-badge">
+            <i class="fa-regular fa-clock"></i>
+            <span id="vn-clock">--/--/---- --:--</span>
+          </div>
+          <div class="user-profile-pill">
+            <div class="avatar-mini" id="header-avatar">A</div>
+            <span id="header-username">Quản trị viên</span>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHI TIẾT / SỬA TÀI KHOẢN ==================== -->
+  <div id="modal-user-detail" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-user-title">Chi tiết tài khoản</h3>
+        <button class="icon-btn close-modal" data-target="modal-user-detail"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-user-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CROP ẢNH ĐẠI DIỆN ==================== -->
+  <div id="modal-cropper" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Cắt ảnh đại diện</h3>
+        <button class="icon-btn close-modal" data-target="modal-cropper"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="cropper-container-box">
+          <img id="cropper-image" src="" alt="Crop preview" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary close-modal" data-target="modal-cropper">Huỷ</button>
+          <button type="button" id="btn-confirm-crop" class="btn btn-primary">Áp dụng ảnh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHI TIẾT / TẠO HỢP ĐỒNG ==================== -->
+  <div id="modal-contract-detail" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-contract-title">Chi tiết hợp đồng lao động</h3>
+        <button class="icon-btn close-modal" data-target="modal-contract-detail"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-contract-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XEM TRƯỚC FILE SCAN ==================== -->
+  <div id="modal-file-preview" class="modal hidden">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h3 id="modal-preview-title">Xem trước tài liệu</h3>
+        <button class="icon-btn close-modal" data-target="modal-file-preview"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="padding: 0; height: 78vh;">
+        <iframe id="preview-iframe" src="" style="width:100%; height:100%; border:none;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DANH MỤC PHÉP ==================== -->
+  <div id="modal-leave-category" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-lc-title">Chi tiết danh mục phép</h3>
+        <button class="icon-btn close-modal" data-target="modal-leave-category"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-lc-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHI TIẾT ĐƠN NGHỈ PHÉP ==================== -->
+  <div id="modal-leave-detail" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-lr-title">Chi tiết đơn xin nghỉ phép</h3>
+        <button class="icon-btn close-modal" data-target="modal-leave-detail"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-lr-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PREVIEW & XUẤT PDF A4 ==================== -->
+  <div id="modal-pdf-preview" class="modal hidden">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h3 id="modal-pdf-title">Xem trước báo cáo PDF (Khổ A4)</h3>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" id="btn-download-pdf-confirm" class="btn btn-primary">
+            <i class="fa-solid fa-file-pdf"></i> Tải xuống PDF
+          </button>
+          <button class="icon-btn close-modal" data-target="modal-pdf-preview"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="modal-body pdf-preview-scroll">
+        <div id="pdf-preview-stage"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL QUỸ PHÉP NĂM (CHI TIẾT / TẠO / CẬP NHẬT) ==================== -->
+  <div id="modal-leave-quota" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-lq-title">Quỹ phép năm</h3>
+        <button class="icon-btn close-modal" data-target="modal-leave-quota"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-lq-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LỊCH SỬ BIẾN ĐỘNG QUỸ PHÉP ==================== -->
+  <div id="modal-quota-logs" class="modal hidden">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h3 id="modal-lq-logs-title">Lịch sử cập nhật quỹ phép năm</h3>
+        <button class="icon-btn close-modal" data-target="modal-quota-logs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-lq-logs-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÀI ĐẶT NĂM TÀI CHÍNH ==================== -->
+  <div id="modal-fiscal-year" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-fy-title">Cài đặt Năm tài chính</h3>
+        <button class="icon-btn close-modal" data-target="modal-fiscal-year"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-fy-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÀI ĐẶT CHI PHÍ ==================== -->
+  <div id="modal-expense-settings" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-es-title">Cài đặt chi phí</h3>
+        <button class="icon-btn close-modal" data-target="modal-expense-settings"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-es-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CHI TIẾT YÊU CẦU THANH TOÁN ==================== -->
+  <div id="modal-payment-detail" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-pr-title">Chi tiết Yêu cầu thanh toán</h3>
+        <button class="icon-btn close-modal" data-target="modal-payment-detail"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-pr-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÀI ĐẶT SỰ KIỆN / NGÀY NGHỈ LỄ ==================== -->
+  <div id="modal-event" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-ev-title">Cài đặt Sự kiện / Ngày nghỉ lễ</h3>
+        <button class="icon-btn close-modal" data-target="modal-event"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-ev-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CÀI ĐẶT PHIÊN BẢN ==================== -->
+  <div id="modal-version" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-ver-title">Cài đặt phiên bản</h3>
+        <button class="icon-btn close-modal" data-target="modal-version"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-ver-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN CHUYÊN NGHIỆP ==================== -->
+  <div id="modal-confirm" class="confirm-overlay hidden" role="dialog" aria-modal="true">
+    <div class="confirm-dialog">
+      <div id="confirm-icon-wrap" class="confirm-icon-wrap primary">
+        <i id="confirm-icon" class="fa-solid fa-circle-question"></i>
+      </div>
+      <h3 id="confirm-title" class="confirm-title">Xác nhận thao tác</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="confirm-actions">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-secondary">Huỷ bỏ</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-primary">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="assets/js/config.js?v=16"></script>
+  <script src="assets/js/utils.js?v=16"></script>
+  <script src="assets/js/api.js?v=16"></script>
+  <script src="assets/js/auth.js?v=16"></script>
+  <script src="assets/js/dashboard.js?v=16"></script>
+  <script src="assets/js/users.js?v=16"></script>
+  <script src="assets/js/contracts.js?v=16"></script>
+  <script src="assets/js/leaveCategories.js?v=16"></script>
+  <script src="assets/js/leaveQuotas.js?v=16"></script>
+  <script src="assets/js/leaveRequests.js?v=16"></script>
+  <script src="assets/js/fiscalYears.js?v=16"></script>
+  <script src="assets/js/expenseSettings.js?v=16"></script>
+  <script src="assets/js/paymentRequests.js?v=16"></script>
+  <script src="assets/js/events.js?v=16"></script>
+  <script src="assets/js/versions.js?v=16"></script>
+  <script src="assets/js/app.js?v=16"></script>
+</body>
+</html>
