@@ -256,6 +256,8 @@ const UsersModule = {
       ? `<button type="button" id="btn-reset-wrong-login" class="btn btn-warning" style="white-space:nowrap;"><i class="fa-solid fa-rotate-left"></i> Reset đăng nhập</button>`
       : '';
 
+    const pq = user.PhanQuyen || {};
+
     body.innerHTML = `
       <div class="status-bar-box">
         <div>
@@ -326,9 +328,19 @@ const UsersModule = {
         <div class="form-group">
           <label>Phân quyền truy cập</label>
           <div class="perm-box">
-            <label class="perm-item"><input type="checkbox" id="perm-nv" ${user.PhanQuyen.NhomQuyen_CapNhanVien ? 'checked' : ''} /> Cấp Nhân viên</label>
-            <label class="perm-item"><input type="checkbox" id="perm-ql" ${user.PhanQuyen.NhomQuyen_CapQuanLy ? 'checked' : ''} /> Cấp Quản lý</label>
-            <label class="perm-item"><input type="checkbox" id="perm-ad" ${user.PhanQuyen.NhomQuyen_CapAdmin ? 'checked' : ''} /> Cấp Admin</label>
+            <label class="perm-item"><input type="checkbox" id="perm-nv" ${pq.NhomQuyen_CapNhanVien ? 'checked' : ''} /> Cấp Nhân viên</label>
+            <label class="perm-item"><input type="checkbox" id="perm-ql" ${pq.NhomQuyen_CapQuanLy ? 'checked' : ''} /> Cấp Quản lý</label>
+            <label class="perm-item"><input type="checkbox" id="perm-ad" ${pq.NhomQuyen_CapAdmin ? 'checked' : ''} /> Cấp Admin</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Phân quyền phân hệ</label>
+          <div class="perm-box">
+            <label class="perm-item"><input type="checkbox" id="perm-ph-duan" ${pq.PhanHe_DuAn ? 'checked' : ''} /> Phân hệ Dự án</label>
+            <label class="perm-item"><input type="checkbox" id="perm-ph-ketoan" ${pq.PhanHe_KeToan ? 'checked' : ''} /> Phân hệ Kế toán</label>
+            <label class="perm-item"><input type="checkbox" id="perm-ph-nhansu" ${pq.PhanHe_NhanSu ? 'checked' : ''} /> Phân hệ Nhân sự</label>
+            <label class="perm-item"><input type="checkbox" id="perm-ph-hanhchinh" ${pq.PhanHe_HanhChinh ? 'checked' : ''} /> Phân hệ Hành chính</label>
           </div>
         </div>
 
@@ -453,7 +465,11 @@ const UsersModule = {
         PhanQuyen: {
           NhomQuyen_CapNhanVien: document.getElementById('perm-nv').checked,
           NhomQuyen_CapQuanLy: document.getElementById('perm-ql').checked,
-          NhomQuyen_CapAdmin: document.getElementById('perm-ad').checked
+          NhomQuyen_CapAdmin: document.getElementById('perm-ad').checked,
+          PhanHe_DuAn: document.getElementById('perm-ph-duan').checked,
+          PhanHe_KeToan: document.getElementById('perm-ph-ketoan').checked,
+          PhanHe_NhanSu: document.getElementById('perm-ph-nhansu').checked,
+          PhanHe_HanhChinh: document.getElementById('perm-ph-hanhchinh').checked
         }
       };
 
@@ -539,6 +555,16 @@ const UsersModule = {
           </div>
         </div>
 
+        <div class="form-group">
+          <label>Phân quyền phân hệ</label>
+          <div class="perm-box">
+            <label class="perm-item"><input type="checkbox" id="create-perm-ph-duan" /> Phân hệ Dự án</label>
+            <label class="perm-item"><input type="checkbox" id="create-perm-ph-ketoan" /> Phân hệ Kế toán</label>
+            <label class="perm-item"><input type="checkbox" id="create-perm-ph-nhansu" /> Phân hệ Nhân sự</label>
+            <label class="perm-item"><input type="checkbox" id="create-perm-ph-hanhchinh" /> Phân hệ Hành chính</label>
+          </div>
+        </div>
+
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary close-modal" data-target="modal-user-detail">Huỷ</button>
           <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Tạo tài khoản</button>
@@ -587,7 +613,11 @@ const UsersModule = {
         PhanQuyen: {
           NhomQuyen_CapNhanVien: document.getElementById('create-perm-nv').checked,
           NhomQuyen_CapQuanLy: document.getElementById('create-perm-ql').checked,
-          NhomQuyen_CapAdmin: document.getElementById('create-perm-ad').checked
+          NhomQuyen_CapAdmin: document.getElementById('create-perm-ad').checked,
+          PhanHe_DuAn: document.getElementById('create-perm-ph-duan').checked,
+          PhanHe_KeToan: document.getElementById('create-perm-ph-ketoan').checked,
+          PhanHe_NhanSu: document.getElementById('create-perm-ph-nhansu').checked,
+          PhanHe_HanhChinh: document.getElementById('create-perm-ph-hanhchinh').checked
         }
       };
 
